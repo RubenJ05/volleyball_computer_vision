@@ -1,5 +1,7 @@
 from ultralytics import YOLO
 import cv2
+import pickle
+from pathlib import Path
 
 class player_tracker:
     def __init__(self, model_path):
@@ -10,11 +12,24 @@ class player_tracker:
         print(result)
         return result
 
-    def detect_frames(self,frames):
+    def detect_frames(self,frames,read_from_stub = False, stub_path = None):
+        if read_from_stub:
+            if stub_path is None:
+                raise ValueError("stub_path is required when read_from_stub is True.")
+            with open(stub_path, 'rb') as f:
+                return pickle.load(f)
+
         player_detections = []
         for frame in frames:
             player_dict = self.detect_frame(frame)
             player_detections.append(player_dict)
+
+        if stub_path is not None:
+            stub_file = Path(stub_path)
+            stub_file.parent.mkdir(parents=True, exist_ok=True)
+            with stub_file.open('wb') as f:
+                pickle.dump(player_detections, f)
+
         return player_detections
 
     def detect_frame(self,frame):

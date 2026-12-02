@@ -1,5 +1,5 @@
 # volleyball_computer_vision
-This project will try to analyse through computer vision a volleyball match.
+This project will try to analyse through computer vision the speed of the ball in a volleyball match while it also track the players (Just for future projects, nothing to do with this one).
 
 Yolo26n will be the model chosen for detection.
 
