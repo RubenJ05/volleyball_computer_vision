@@ -1,0 +1,45 @@
+from ultralytics import YOLO
+import cv2
+
+class player_tracker:
+    def __init__(self, model_path):
+        self.model = YOLO(model_path)  # load a manually trained model
+
+    def track_players(self, video_path, save_path):
+        result = self.model.predict(video_path, save=True)
+        print(result)
+        return result
+
+    def detect_frames(self,frames):
+        player_detections = []
+        for frame in frames:
+            player_dict = self.detect_frame(frame)
+            player_detections.append(player_dict)
+        return player_detections
+
+    def detect_frame(self,frame):
+        result = self.model.track(frame, show=True, persist=True)[0]
+        id_boxes_dict = result.names
+
+        player_detections = []
+        for box_index, box in enumerate(result.boxes):
+            bbox = box.xyxy.tolist()[0]
+
+            objects_cls_id = int(box.cls.item())
+
+            objects_cls_name = id_boxes_dict[objects_cls_id]
+
+            if objects_cls_name == 'player':
+                player_id = int(box.id.item()) if box.id is not None else box_index
+                player_detections.append((player_id, bbox))
+
+                print(f"Player ID: {player_id}, Bounding Box: {bbox}, Class ID: {objects_cls_id}")
+        return player_detections
+
+    def draw_bboxes(self,video_frames, player_detections):
+        for frame, detection in zip(video_frames, player_detections):
+            for player_id, bbox in detection:
+                x1, y1, x2, y2 = map(int, bbox)
+                cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+                cv2.putText(frame, f"ID: {player_id}", (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
+        return video_frames
