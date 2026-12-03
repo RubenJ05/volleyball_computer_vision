@@ -2,5 +2,5 @@
 training/*
 !training/court_keypoints.ipynb
 runs
-input_videos
-output_videos
+input_videos/*
+output_videos/*
