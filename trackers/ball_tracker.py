@@ -17,9 +17,7 @@ class ball_tracker:
             if stub_path is None:
                 raise ValueError("stub_path is required when read_from_stub is True.")
             with open(stub_path, 'rb') as f:
-                ball_detections = pickle.load(f)
-            if any(ball_detections):
-                return ball_detections
+                return pickle.load(f)
 
         ball_detections = []
         for frame in frames:
@@ -46,17 +44,16 @@ class ball_tracker:
 
             objects_cls_name = id_boxes_dict[objects_cls_id]
 
-            if objects_cls_name.lower() in {'ball', 'volleyball-ball'}:
+            normalized_class_name = objects_cls_name.lower().replace('_', '-')
+            if normalized_class_name in {'ball', 'volleyball-ball'}:
                 ball_id = int(box.id.item()) if box.id is not None else box_index
                 ball_detections.append((ball_id, bbox))
-
-                print(f"Ball ID: {ball_id}, Bounding Box: {bbox}, Class ID: {objects_cls_id}")
         return ball_detections
 
     def draw_bboxes(self,video_frames, ball_detections):
         for frame, detection in zip(video_frames, ball_detections):
             for ball_id, bbox in detection:
                 x1, y1, x2, y2 = map(int, bbox)
-                cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
-                cv2.putText(frame, f"ID: {ball_id}", (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
+                cv2.rectangle(frame, (x1, y1), (x2, y2), (255, 0, 0), 2)
+                cv2.putText(frame, f"ID: {ball_id}", (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 0), 2)
         return video_frames

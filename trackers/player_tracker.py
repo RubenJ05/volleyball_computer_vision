@@ -47,8 +47,6 @@ class player_tracker:
             if objects_cls_name == 'player':
                 player_id = int(box.id.item()) if box.id is not None else box_index
                 player_detections.append((player_id, bbox))
-
-                print(f"Player ID: {player_id}, Bounding Box: {bbox}, Class ID: {objects_cls_id}")
         return player_detections
 
     def draw_bboxes(self,video_frames, player_detections):
